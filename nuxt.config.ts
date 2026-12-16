@@ -12,9 +12,6 @@ export default defineNuxtConfig({
     authAllowlist: '',
     slackWebhookUrl: '',
     siteUrl: 'http://localhost:3000',
-    confluenceDomain: '',
-    confluenceEmail: '',
-    confluenceApiToken: '',
     githubToken: '',
     public: {
       // Exposed Firebase client config.
