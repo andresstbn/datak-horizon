@@ -23,5 +23,7 @@ UBadge(
   :label="badge.label"
   :size="size"
   :variant="variant"
+  :title="status || undefined"
+  class="min-w-0 max-w-full"
 )
 </template>

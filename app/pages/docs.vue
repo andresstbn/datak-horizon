@@ -170,6 +170,11 @@ watch(
   { immediate: true }
 )
 
+/** Follows the URL, so the clicked card is highlighted while its content loads. */
+function isActiveDoc(item: DocIndexItem): boolean {
+  return route.query.tipo === item.tipo && route.query.doc === item.filename
+}
+
 function handleSelect(item: DocIndexItem) {
   router.replace({
     query: {
@@ -350,12 +355,15 @@ function setStatusFilter(status: string | 'all') {
       .flex-1.overflow-y-auto.p-2.space-y-2
         //- Loading Skeleton
         .space-y-3.p-2(v-if="isLoading && items.length === 0")
+          .flex.items-center.gap-2.text-sm.text-muted
+            UIcon.size-4.animate-spin(name="i-lucide-loader-circle")
+            span Cargando documentos…
           .space-y-2.rounded-lg.border.border-default.p-3(v-for="n in 5" :key="n")
             .flex.items-center.justify-between
-              USkeleton(class="h-4 w-16")
-              USkeleton(class="h-4 w-20")
-            USkeleton(class="h-5 w-3/4")
-            USkeleton(class="h-3 w-1/2")
+              USkeleton(class="bg-accented h-4 w-16")
+              USkeleton(class="bg-accented h-4 w-20")
+            USkeleton(class="bg-accented h-5 w-3/4")
+            USkeleton(class="bg-accented h-3 w-1/2")
 
         //- Error Message
         .p-4.text-center(v-else-if="errorMessage")
@@ -364,7 +372,7 @@ function setStatusFilter(status: string | 'all') {
           UButton.mt-3(label="Reintentar" size="xs" color="primary" @click="fetchDocs(true)")
 
         //- Empty State
-        .p-6.text-center(v-else-if="filtered.length === 0")
+        .p-6.text-center(v-else-if="filtered.length === 0 && !isLoading")
           UIcon.size-8.text-muted.mx-auto.mb-2(name="i-lucide-file-x")
           p.text-sm.text-muted No se encontraron documentos.
           UButton.mt-2(
@@ -380,11 +388,11 @@ function setStatusFilter(status: string | 'all') {
           v-for="item in filtered"
           :key="`${item.tipo}-${item.filename}`"
           class="hover:border-primary/50 focus:outline-none"
-          :class="selectedDoc && selectedDoc.tipo === item.tipo && selectedDoc.filename === item.filename ? 'border-primary bg-primary/5 shadow-sm' : 'border-default bg-elevated'"
+          :class="isActiveDoc(item) ? 'border-primary bg-primary/5 shadow-sm' : 'border-default bg-elevated'"
           @click="handleSelect(item)"
         )
           .flex.items-center.justify-between.gap-2.mb-1
-            .flex.items-center(class="gap-1.5")
+            .flex.shrink-0.items-center(class="gap-1.5")
               DocTypeBadge(:tipo="item.tipo" size="xs")
               span.font-mono.text-xs.font-bold.text-foreground {{ item.id }}
             DocStatusBadge(:status="item.estado" size="xs")
@@ -417,16 +425,19 @@ function setStatusFilter(status: string | 'all') {
 
       //- Loading Detail State
       .flex.h-full.flex-col.p-6.space-y-4(v-else-if="isDetailLoading")
+        .flex.items-center.gap-2.text-sm.text-muted
+          UIcon.size-4.animate-spin(name="i-lucide-loader-circle")
+          span Cargando documento…
         .flex.items-center.justify-between
-          USkeleton(class="h-6 w-48")
-          USkeleton(class="h-8 w-32")
-        USkeleton(class="h-10 w-3/4")
+          USkeleton(class="bg-accented h-6 w-48")
+          USkeleton(class="bg-accented h-8 w-32")
+        USkeleton(class="bg-accented h-10 w-3/4")
         .flex.gap-2
-          USkeleton(class="h-6 w-24")
-          USkeleton(class="h-6 w-24")
-        USkeleton(class="h-4 w-full mt-6")
-        USkeleton(class="h-4 w-full")
-        USkeleton(class="h-4 w-2/3")
+          USkeleton(class="bg-accented h-6 w-24")
+          USkeleton(class="bg-accented h-6 w-24")
+        USkeleton(class="bg-accented h-4 w-full mt-6")
+        USkeleton(class="bg-accented h-4 w-full")
+        USkeleton(class="bg-accented h-4 w-2/3")
 
       //- Error State
       .flex.h-full.flex-col.items-center.justify-center.p-8.text-center(v-else-if="detailError")
@@ -529,9 +540,9 @@ function setStatusFilter(status: string | 'all') {
           //- Markdown Body Container
           .prose.prose-slate.max-w-none.text-foreground(class="dark:prose-invert")
             .space-y-4(v-if="isRendering")
-              USkeleton(class="h-4 w-full")
-              USkeleton(class="h-4 w-5/6")
-              USkeleton(class="h-4 w-4/6")
+              USkeleton(class="bg-accented h-4 w-full")
+              USkeleton(class="bg-accented h-4 w-5/6")
+              USkeleton(class="bg-accented h-4 w-4/6")
             .doc-markdown-body(v-else v-html="renderedHtml")
 
           //- Comment thread, backed by the open PR of the branch being viewed
@@ -559,8 +570,8 @@ function setStatusFilter(status: string | 'all') {
               )
 
             .space-y-3(v-if="isCommentsLoading")
-              USkeleton(class="h-16 w-full")
-              USkeleton(class="h-16 w-full")
+              USkeleton(class="bg-accented h-16 w-full")
+              USkeleton(class="bg-accented h-16 w-full")
 
             UAlert(
               v-else-if="!hasOpenPr"
@@ -706,8 +717,9 @@ function setStatusFilter(status: string | 'all') {
 }
 
 :deep(.doc-markdown-body pre) {
-  background-color: var(--ui-bg-elevated, #0f172a);
-  color: #f8fafc;
+  background-color: var(--ui-bg-muted, #f1f5f9);
+  border: 1px solid var(--ui-border, #e2e8f0);
+  color: var(--ui-text-highlighted, #0f172a);
   padding: 1rem;
   border-radius: 0.5rem;
   overflow-x: auto;

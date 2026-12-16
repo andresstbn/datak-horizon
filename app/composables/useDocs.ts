@@ -63,15 +63,16 @@ export function useDocs() {
     const branch = filters.value.branch
     if (items.value.length > 0 && loadedBranch.value === branch && !force && !isLoading.value) return
 
-    const token = await getIdToken()
-    if (!token) {
-      items.value = []
-      return
-    }
-
+    // Raised before the token round-trip so the list never flashes "empty".
     isLoading.value = true
     errorMessage.value = null
     try {
+      const token = await getIdToken()
+      if (!token) {
+        items.value = []
+        return
+      }
+
       items.value = await docService.list(token, branch, force)
       loadedBranch.value = branch
     } catch (err: unknown) {
@@ -115,15 +116,15 @@ export function useDocs() {
       return selectedDoc.value
     }
 
-    const token = await getIdToken()
-    if (!token) {
-      selectedDoc.value = null
-      return null
-    }
-
     isDetailLoading.value = true
     detailError.value = null
     try {
+      const token = await getIdToken()
+      if (!token) {
+        selectedDoc.value = null
+        return null
+      }
+
       const detail = await docService.getByPath(token, tipo, filename, filters.value.branch, force)
       selectedDoc.value = detail
       return detail
