@@ -5,7 +5,6 @@ import { initiativeService } from '~/services/initiativeService'
 definePageMeta({ pageTitle: 'Detalle de Iniciativa' })
 
 const route = useRoute()
-const router = useRouter()
 const id = route.params.id as string
 
 const { isReady, isAuthenticated, isAuthorized, isAccessDenied, deniedEmail, getIdToken, logout } = useAuth()
@@ -33,40 +32,7 @@ useSeoMeta({
   twitterDescription: () => undefined
 })
 
-const tabItems = [
-  { label: 'Resumen', value: 'resumen', slot: 'resumen', icon: 'i-lucide-file-text' },
-  { label: 'Conversaciones', value: 'conversations', slot: 'conversations', icon: 'i-lucide-message-square' },
-  { label: 'Requerimientos', value: 'requirements', slot: 'requirements', icon: 'i-lucide-list-todo' },
-  { label: 'Insights', value: 'insights', slot: 'insights', icon: 'i-lucide-lightbulb' },
-  { label: 'Artefactos', value: 'artifacts', slot: 'artifacts', icon: 'i-lucide-file-code' },
-  { label: 'Metadata', value: 'metadata', slot: 'metadata', icon: 'i-lucide-settings' }
-]
-
-const activeTab = ref('resumen')
-
-// Sync route query -> activeTab
-watch(
-  () => route.query.tab,
-  (newTab) => {
-    if (newTab && tabItems.some(t => t.value === newTab)) {
-      activeTab.value = String(newTab)
-    } else {
-      activeTab.value = 'resumen'
-    }
-  },
-  { immediate: true }
-)
-
-// Sync activeTab -> route query
-watch(activeTab, (newVal) => {
-  if (newVal === 'resumen') {
-    const query = { ...route.query }
-    delete query.tab
-    router.replace({ query })
-  } else {
-    router.replace({ query: { ...route.query, tab: newVal } })
-  }
-})
+const { conversations, fetchConversations } = useConversations(id)
 
 async function handleCopyLink() {
   try {
@@ -114,6 +80,7 @@ watch(
   (authorized) => {
     if (authorized) {
       fetchInitiative()
+      fetchConversations()
     }
   },
   { immediate: true }
@@ -121,7 +88,7 @@ watch(
 </script>
 
 <template lang="pug">
-.space-y-4
+.space-y-6
   //- Wait for the auth state before deciding what to render.
   .flex.items-center.justify-center.py-16(v-if="!isReady")
     UIcon.size-6.animate-spin.text-muted(name="i-lucide-loader-circle")
@@ -161,7 +128,7 @@ watch(
       :title="errorMessage"
     )
 
-    .flex.items-center.justify-center.py-16(v-else-if="isLoading")
+    .flex.items-center.justify-center.py-16(v-else-if="isLoading && !initiative")
       UIcon.size-6.animate-spin.text-muted(name="i-lucide-loader-circle")
 
     template(v-else-if="initiative")
@@ -199,22 +166,14 @@ watch(
             @click="handleCopyContext"
           )
 
-      UTabs(v-model="activeTab" :items="tabItems" variant="link" :ui="{ root: 'gap-4' }")
-        template(#resumen)
-          InitiativeSummary(:initiative="initiative" @updated="fetchInitiative")
+      InitiativeFields(:initiative="initiative" @owner-updated="fetchInitiative")
 
-        template(#conversations)
-          ConversationsTab(:initiative-id="id")
+      InitiativeDescription(:initiative="initiative")
 
-        template(#requirements)
-          RequirementsTab(:initiative-id="id")
+      LinkedDocs(:initiative-id="id")
 
-        template(#insights)
-          InsightsTab(:initiative-id="id")
-
-        template(#artifacts)
-          ArtifactsTab(:initiative-id="id")
-
-        template(#metadata)
-          RoadmapMetadataTab(:initiative="initiative" @updated="fetchInitiative")
+      //- Conversations are no longer offered; threads written before stay readable.
+      section.space-y-3(v-if="conversations.length > 0")
+        h2.text-sm.font-semibold.text-muted Conversaciones
+        ConversationsTab(:initiative-id="id")
 </template>

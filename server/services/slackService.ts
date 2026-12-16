@@ -89,15 +89,15 @@ export const slackService = {
   async notifyRequirementCreated(initiativeTitle: string, requirement: Requirement, creatorName?: string) {
     const config = useRuntimeConfig()
     const baseUrl = config.siteUrl || 'http://localhost:3000'
-    const link = `${baseUrl}/iniciativas/${requirement.initiativeId}?tab=requirements`
-    const fallbackText = `Nuevo requerimiento añadido a "${initiativeTitle}": ${requirement.title}`
+    const link = `${baseUrl}/iniciativas/${requirement.initiativeId}`
+    const fallbackText = `Nuevo documento enlazado a "${initiativeTitle}": ${requirement.title}`
 
     const blocks = [
       {
         type: 'header',
         text: {
           type: 'plain_text',
-          text: '📝 Nuevo Requerimiento Añadido',
+          text: '📎 Nuevo documento enlazado',
           emoji: true
         }
       },
@@ -105,14 +105,14 @@ export const slackService = {
         type: 'section',
         text: {
           type: 'mrkdwn',
-          text: `*Iniciativa:* ${initiativeTitle}\n*Requerimiento:* ${requirement.title}\n*Creado por:* ${creatorName || 'Sistema'}\n*Prioridad:* \`${requirement.priority}\`\n*Estado:* \`${requirement.status}\``
+          text: `*Iniciativa:* ${initiativeTitle}\n*Documento:* ${requirement.title}\n*Enlazado por:* ${creatorName || 'Sistema'}`
         }
       },
       {
         type: 'section',
         text: {
           type: 'mrkdwn',
-          text: `*Descripción:*\n${requirement.description || '_Sin descripción._'}`
+          text: `*Nota:*\n${requirement.description || '_Sin nota._'}`
         }
       },
       {
@@ -122,7 +122,7 @@ export const slackService = {
             type: 'button',
             text: {
               type: 'plain_text',
-              text: '👀 Ver Requerimientos',
+              text: '👀 Ver iniciativa',
               emoji: true
             },
             url: link,

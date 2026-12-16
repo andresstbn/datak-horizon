@@ -139,7 +139,23 @@ async function syncFromRoute() {
   const qDoc = route.query.doc as string | undefined
 
   if (qTipo && (qTipo === 'rf' || qTipo === 'specs') && qDoc) {
+    filters.value.tipo = qTipo
     await selectDoc(qTipo as DocType, qDoc)
+    return
+  }
+
+  // Links that only know the document ID (`?id=RF-178`) resolve to its file.
+  const qId = route.query.id as string | undefined
+  if (qId) {
+    const match = items.value.find(item => item.id.toUpperCase() === qId.toUpperCase())
+    const query = { ...route.query }
+    delete query.id
+    if (match) {
+      filters.value.tipo = match.tipo
+      query.tipo = match.tipo
+      query.doc = match.filename
+    }
+    router.replace({ query })
   }
 }
 
