@@ -8,27 +8,30 @@ export interface BadgeConfig {
   color: 'neutral' | 'warning' | 'success' | 'info' | 'primary' | 'error'
 }
 
+const STATUS_BADGES: Array<{ prefixes: string[], badge: BadgeConfig }> = [
+  { prefixes: ['BORRADOR'], badge: { label: 'Borrador', color: 'neutral' } },
+  { prefixes: ['EN REVISIÓN', 'EN REVISION'], badge: { label: 'En revisión', color: 'warning' } },
+  { prefixes: ['APROBADA', 'APROBADO'], badge: { label: 'Aprobada', color: 'success' } },
+  { prefixes: ['EN IMPLEMENTACIÓN', 'EN IMPLEMENTACION'], badge: { label: 'En implementación', color: 'info' } },
+  { prefixes: ['COMPLETADA', 'COMPLETADO'], badge: { label: 'Completada', color: 'primary' } }
+]
+
+/**
+ * Maps a frontmatter status to its badge. Authors often append a free-text
+ * note after the status ("EN IMPLEMENTACIÓN — rama feat/x; falta…"), so the
+ * known statuses are matched by prefix and the note is left out of the label.
+ */
 export function docStatusBadge(status?: string | null): BadgeConfig {
   const normalized = (status ?? '').trim().toUpperCase()
 
-  switch (normalized) {
-    case 'BORRADOR':
-      return { label: 'Borrador', color: 'neutral' }
-    case 'EN REVISIÓN':
-    case 'EN REVISION':
-      return { label: 'En revisión', color: 'warning' }
-    case 'APROBADA':
-    case 'APROBADO':
-      return { label: 'Aprobada', color: 'success' }
-    case 'EN IMPLEMENTACIÓN':
-    case 'EN IMPLEMENTACION':
-      return { label: 'En implementación', color: 'info' }
-    case 'COMPLETADA':
-    case 'COMPLETADO':
-      return { label: 'Completada', color: 'primary' }
-    default:
-      return { label: status?.trim() || 'Sin estado', color: 'neutral' }
-  }
+  // A prefix only counts when the status ends there or a separator follows.
+  const known = STATUS_BADGES.find(({ prefixes }) =>
+    prefixes.some(prefix =>
+      normalized.startsWith(prefix) && !/^[A-ZÁÉÍÓÚÑ0-9]/.test(normalized.slice(prefix.length))
+    )
+  )
+
+  return known?.badge ?? { label: status?.trim() || 'Sin estado', color: 'neutral' }
 }
 
 export function docTypeBadge(type: DocType): BadgeConfig & { description: string } {
@@ -51,9 +54,8 @@ export function filterDocs(items: DocIndexItem[], filters: DocFilters): DocIndex
 
     // Status filter
     if (filters.estado !== 'all') {
-      const itemStatus = (item.estado || '').toUpperCase()
-      const filterStatus = filters.estado.toUpperCase()
-      if (itemStatus !== filterStatus) {
+      // Compare canonical labels so statuses carrying a free-text note still match.
+      if (docStatusBadge(item.estado).label !== docStatusBadge(filters.estado).label) {
         return false
       }
     }
