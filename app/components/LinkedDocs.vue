@@ -203,7 +203,7 @@ section.space-y-3
               color="warning"
               variant="subtle"
               size="sm"
-              :label="`En revisión en el PR #${row.resolved.prNumber}`"
+              :label="`Sin mergear · PR #${row.resolved.prNumber}`"
             )
             a.inline-flex.items-center.gap-1(
               v-if="row.external"
