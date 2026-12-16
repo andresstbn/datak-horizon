@@ -32,9 +32,11 @@ describe('allowlist utility', () => {
     it('contains exactly the audited real users', () => {
       expect([...DEFAULT_ALLOWED_EMAILS]).toEqual([
         'alejandro@datak.co',
+        'camilo@datak.co',
         'daestebanc@gmail.com',
         'daniel@datak.co',
         'eduardo.luna@datak.co',
+        'susana@datak.co',
         'tania@datak.co'
       ])
     })

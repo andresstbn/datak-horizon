@@ -10,9 +10,11 @@ export const DEFAULT_ALLOWED_EMAILS: readonly string[] = Object.freeze([
   // database and cannot sign in (`.example` is a reserved TLD, so no Google
   // account can exist there). Use `NUXT_AUTH_ALLOWLIST` for local overrides.
   'alejandro@datak.co',
+  'camilo@datak.co',
   'daestebanc@gmail.com',
   'daniel@datak.co',
   'eduardo.luna@datak.co',
+  'susana@datak.co',
   'tania@datak.co'
 ])
 
